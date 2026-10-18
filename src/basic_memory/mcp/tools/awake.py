@@ -67,7 +67,12 @@ def _dedup(notes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-async def _listing(note_type: str, project: Optional[str], context: Context | None) -> list[dict[str, Any]]:
+async def _listing(
+    note_type: str,
+    project: Optional[str],
+    project_id: Optional[str],
+    context: Context | None,
+) -> list[dict[str, Any]]:
     """Every note of one type. With no query the search returns the whole type —
     the mechanical selector this briefing is built on."""
     from basic_memory.mcp.tools.search import search_notes
@@ -77,6 +82,9 @@ async def _listing(note_type: str, project: Optional[str], context: Context | No
         output_format="json",
         page_size=100,
         project=project,
+        # Without this, awake(project_id=...) silently read the default project
+        # and returned its briefing as the requested project's (audit 2026-10-18, M6).
+        project_id=project_id,
         context=context,
     )
     if isinstance(result, dict):  # some paths hand back the payload already parsed
@@ -89,7 +97,9 @@ async def _listing(note_type: str, project: Optional[str], context: Context | No
         return []
 
 
-async def _recent(project: Optional[str], context: Context | None) -> list[dict[str, Any]]:
+async def _recent(
+    project: Optional[str], project_id: Optional[str], context: Context | None
+) -> list[dict[str, Any]]:
     from basic_memory.mcp.tools.recent_activity import recent_activity
 
     result = await recent_activity(
@@ -97,6 +107,7 @@ async def _recent(project: Optional[str], context: Context | None) -> list[dict[
         page_size=100,
         output_format="json",
         project=project,
+        project_id=project_id,
         context=context,
     )
     return result if isinstance(result, list) else []
@@ -131,10 +142,10 @@ async def awake(
     context: Context | None = None,
 ) -> str:
     """Assemble the session briefing from the memory store."""
-    prefs = await _listing("user", project, context)
-    work = await _listing("feedback", project, context)
-    projects = await _listing("project", project, context)
-    recent = await _recent(project, context)
+    prefs = await _listing("user", project, project_id, context)
+    work = await _listing("feedback", project, project_id, context)
+    projects = await _listing("project", project, project_id, context)
+    recent = await _recent(project, project_id, context)
 
     here = _slug(cwd)
     this = [
