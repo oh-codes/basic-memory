@@ -11,6 +11,7 @@ from loguru import logger
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
 
+from basic_memory import __version__ as basic_memory_version
 from basic_memory import db
 from basic_memory.api.container import ApiContainer, installed_container
 from basic_memory.cli.auth import CLIAuth
@@ -269,6 +270,10 @@ BASIC_MEMORY_INSTRUCTIONS = (
 
 mcp = FastMCP(
     name="Basic Memory",
+    # Without version=, FastMCP reports ITS OWN version (4.0.3) in
+    # initialize.serverInfo — a product version Basic Memory never released
+    # (audit 2026-10-18, M4).
+    version=basic_memory_version,
     instructions=BASIC_MEMORY_INSTRUCTIONS,
     lifespan=lifespan,
 )

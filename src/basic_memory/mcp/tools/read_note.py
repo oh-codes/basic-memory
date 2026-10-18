@@ -278,16 +278,13 @@ async def read_note(
                     processed_path=processed_path,
                     project=active_project.name,
                 )
-                if output_format == "json":
-                    return {
-                        "title": None,
-                        "permalink": None,
-                        "file_path": None,
-                        "content": None,
-                        "frontmatter": None,
-                        "error": "SECURITY_VALIDATION_ERROR",
-                    }
-                return f"# Error\n\nIdentifier '{identifier}' is not allowed - paths must stay within project boundaries"
+                # A policy refusal is an ERROR, not a successful read (audit
+                # 2026-10-18, M3): callers branch on isError, and returning the
+                # refusal as content made a blocked traversal look like a note.
+                raise ToolError(
+                    f"Identifier '{identifier}' is not allowed - paths must stay within "
+                    "project boundaries"
+                )
 
             # Get the file via REST API - first try direct identifier resolution
             logger.debug(

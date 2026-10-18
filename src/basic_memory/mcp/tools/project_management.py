@@ -4,10 +4,12 @@ These tools allow users to switch between projects, list available projects,
 and manage project context during conversations.
 """
 
+import json
 import os
 from typing import Any, Literal
 
 from fastmcp import Context
+from fastmcp.exceptions import ToolError
 from loguru import logger
 
 from basic_memory.config import (
@@ -589,20 +591,28 @@ async def create_memory_project(
     # Outcome: return the existing disabled response before opening a routed client.
     constrained_project = os.environ.get("BASIC_MEMORY_MCP_PROJECT")
     if constrained_project:
+        message = (
+            f"Project creation disabled - MCP server is constrained to project "
+            f"'{constrained_project}'."
+        )
         if output_format == "json":
-            return {
-                "name": project_name,
-                "path": project_path,
-                "is_default": False,
-                "created": False,
-                "already_exists": False,
-                "error": "PROJECT_CONSTRAINED",
-                "message": (
-                    f"Project creation disabled - MCP server is constrained to project "
-                    f"'{constrained_project}'."
-                ),
-            }
-        return f'# Error\n\nProject creation disabled - MCP server is constrained to project \'{constrained_project}\'.\nUse the CLI to create projects: `basic-memory project add "{project_name}" "{project_path}"`'
+            raise ToolError(
+                json.dumps(
+                    {
+                        "name": project_name,
+                        "path": project_path,
+                        "is_default": False,
+                        "created": False,
+                        "already_exists": False,
+                        "error": "PROJECT_CONSTRAINED",
+                        "message": message,
+                    }
+                )
+            )
+        raise ToolError(
+            f"{message}\nUse the CLI to create projects: "
+            f'`basic-memory project add "{project_name}" "{project_path}"`'
+        )
 
     workspace_id = await _resolve_workspace_routing(workspace, context)
 
@@ -828,7 +838,11 @@ async def delete_project(
     # Outcome: return the existing disabled message before opening a routed client.
     constrained_project = os.environ.get("BASIC_MEMORY_MCP_PROJECT")
     if constrained_project:
-        return f"# Error\n\nProject deletion disabled - MCP server is constrained to project '{constrained_project}'.\nUse the CLI to delete projects: `basic-memory project remove \"{project_name}\"`"
+        raise ToolError(
+            f"Project deletion disabled - MCP server is constrained to project "
+            f"'{constrained_project}'.\nUse the CLI to delete projects: "
+            f'`basic-memory project remove "{project_name}"`'
+        )
 
     workspace_id = await _resolve_workspace_routing(workspace, context)
     async with get_client(workspace=workspace_id) as client:

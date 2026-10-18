@@ -601,8 +601,9 @@ async def move_note(
                 destination_path=destination_path,
                 project=active_project.name,
             )
-            if output_format == "json":
-                return {
+            _raise_move_failure(
+                output_format,
+                {
                     "moved": False,
                     "title": None,
                     "permalink": None,
@@ -610,8 +611,8 @@ async def move_note(
                     "source": identifier,
                     "destination": destination_path,
                     "error": "SECURITY_VALIDATION_ERROR",
-                }
-            return f"""# Move Failed - Security Validation Error
+                },
+                f"""# Move Failed - Security Validation Error
 
 The destination path '{destination_path}' is not allowed - paths must stay within project boundaries.
 
@@ -623,7 +624,8 @@ The destination path '{destination_path}' is not allowed - paths must stay withi
 ## Try again with a safe path:
 ```
 move_note(identifier="{identifier}", destination_path="notes/{destination_path.split("/")[-1] if "/" in destination_path else destination_path}")
-```"""
+```""",
+            )
 
         # Resolve every source before branching so file and directory mutations share
         # the same fail-closed project boundary.
@@ -889,8 +891,9 @@ Total files: 0.
                     destination_folder=destination_folder,
                     project=active_project.name,
                 )
-                if output_format == "json":
-                    return {
+                _raise_move_failure(
+                    output_format,
+                    {
                         "moved": False,
                         "title": None,
                         "permalink": None,
@@ -898,8 +901,8 @@ Total files: 0.
                         "source": identifier,
                         "destination": destination_path,
                         "error": "SECURITY_VALIDATION_ERROR",
-                    }
-                return f"""# Move Failed - Security Validation Error
+                    },
+                    f"""# Move Failed - Security Validation Error
 
 The destination folder '{destination_folder}' is not allowed - paths must stay within project boundaries.
 
@@ -911,7 +914,8 @@ The destination folder '{destination_folder}' is not allowed - paths must stay w
 ## Try again with a safe folder:
 ```
 move_note("{identifier}", destination_folder="notes")
-```"""
+```""",
+                )
 
         # Trigger: caller asks to move a note to its current normalized file path.
         # Why: the API treats this as a successful update, but no file actually moved.

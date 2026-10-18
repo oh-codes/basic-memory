@@ -1476,6 +1476,11 @@ async def search_notes(
         raise ValueError(f"page must be >= 1, got {page}")
     if page_size < 1:
         raise ValueError(f"page_size must be >= 1, got {page_size}")
+    # An unbounded page_size turns one tool call into an arbitrary SQL LIMIT and
+    # an arbitrarily large response (audit 2026-10-18, M8). recent_activity
+    # already caps at 100; 1000 leaves room without inviting a 1000000 call.
+    if page_size > 1000:
+        raise ValueError(f"page_size must be <= 1000, got {page_size}")
 
     # Trigger: both valid-time forms supplied.
     # Why: SearchQuery rejects the pair too, but the tool assigns its fields after

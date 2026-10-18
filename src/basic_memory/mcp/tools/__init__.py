@@ -37,7 +37,12 @@ from basic_memory.mcp.tools.posix_tools import cat, find, grep, ls, man, tail
 # Schema tools
 from basic_memory.mcp.tools.schema import schema_validate, schema_infer, schema_diff
 
+# The session briefing — a view over the store, served here so every client
+# reaches it the same way instead of each one shipping its own command.
+from basic_memory.mcp.tools.awake import awake
+
 __all__ = [
+    "awake",
     "basic_memory_diagnostics",
     "build_context",
     "cat",

@@ -268,10 +268,11 @@ async def read_content(
                 url=url,
                 project=active_project.name,
             )
-            return {
-                "type": "error",
-                "error": f"Path '{path}' is not allowed - paths must stay within project boundaries",
-            }
+            # Same contract as read_note: a refusal is an error result, not a
+            # successful one (audit 2026-10-18, M3).
+            raise ToolError(
+                f"Path '{path}' is not allowed - paths must stay within project boundaries"
+            )
 
         # Resolve path to entity ID
         try:
