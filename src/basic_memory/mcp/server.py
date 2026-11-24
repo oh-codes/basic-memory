@@ -11,6 +11,7 @@ from loguru import logger
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
 
+from basic_memory import __version__
 from basic_memory import db
 from basic_memory.api.container import ApiContainer, installed_container
 from basic_memory.cli.auth import CLIAuth
@@ -258,6 +259,7 @@ BASIC_MEMORY_INSTRUCTIONS = (
 
 mcp = FastMCP(
     name="Basic Memory",
+    version=__version__,
     instructions=BASIC_MEMORY_INSTRUCTIONS,
     lifespan=lifespan,
 )

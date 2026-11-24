@@ -6,6 +6,7 @@ all tools with the MCP server.
 """
 
 # 1.0 tool surface (SPEC-35.2, #1827).
+from basic_memory.mcp.tools.awake import bm_awake
 from basic_memory.mcp.tools.context import bm_context
 from basic_memory.mcp.tools.delete import bm_delete
 from basic_memory.mcp.tools.edit import bm_edit
