@@ -30,6 +30,7 @@ MAX_THIS_PROJECT = 15
 MAX_RECENT_PROJECTS = 10
 RECENT_TIMEFRAME = "3d"
 TYPED_PAGE = 100
+MAX_PAGES = 10
 
 
 def _slug(path: str) -> str:
@@ -89,18 +90,28 @@ async def _typed(
 
     1.0 refuses an unscoped search, so without a project the query runs across all projects.
     """
-    result = await bm_search(
-        query=None,
-        note_types=[note_type],
-        since=since,
-        output_format="json",
-        page_size=TYPED_PAGE,
-        project=project,
-        all_projects=(project is None) or None,
-        context=context,
-    )
-    rows = result.get("results") if isinstance(result, dict) else None
-    return [row for row in (rows or []) if isinstance(row, dict)]
+    rows: list[dict[str, Any]] = []
+    for page in range(1, MAX_PAGES + 1):
+        # page_size is capped server-side, so a big store needs paging or the tail of a type
+        # silently disappears -- which is how the project section ended up empty.
+        result = await bm_search(
+            query=None,
+            note_types=[note_type],
+            since=since,
+            output_format="json",
+            page=page,
+            page_size=TYPED_PAGE,
+            project=project,
+            all_projects=(project is None) or None,
+            context=context,
+        )
+        batch = result.get("results") if isinstance(result, dict) else None
+        batch = [row for row in (batch or []) if isinstance(row, dict)]
+        rows.extend(batch)
+        has_more = bool(result.get("has_more")) if isinstance(result, dict) else False
+        if len(batch) < TYPED_PAGE or not has_more:
+            break
+    return rows
 
 
 @mcp.tool(
